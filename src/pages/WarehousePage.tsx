@@ -73,6 +73,7 @@ export function WarehousePage() {
     onSuccess: async (res) => {
       await queryClient.invalidateQueries({ queryKey: ['warehouse-map'] });
       await queryClient.invalidateQueries({ queryKey: ['auditor-dashboard'] });
+      await queryClient.invalidateQueries({ queryKey: ['shuttle-status'] });
       setLoadOpen(false);
       setFeedback({ type: 'success', text: res.detail });
     },
@@ -87,6 +88,7 @@ export function WarehousePage() {
     onSuccess: async (res) => {
       await queryClient.invalidateQueries({ queryKey: ['warehouse-map'] });
       await queryClient.invalidateQueries({ queryKey: ['auditor-dashboard'] });
+      await queryClient.invalidateQueries({ queryKey: ['shuttle-status'] });
       setSelectedCode(null);
       setFeedback({ type: 'success', text: res.detail });
     },
