@@ -87,8 +87,8 @@ Open `http://127.0.0.1:3000/login` in your browser.
 With both the local API and UI running, execute the non-interactive Chromium Playwright suite:
 
 ```bash
-export UI_BASE_URL=[http://127.0.0.1:3000](http://127.0.0.1:3000)
-export API_BASE_URL=[http://127.0.0.1:8000](http://127.0.0.1:8000)
+export UI_BASE_URL=http://127.0.0.1:3000
+export API_BASE_URL=http://127.0.0.1:8000
 export EVAL_ADMIN_USERNAME=eval_admin
 export EVAL_ADMIN_PASSWORD="<disposable-admin-password>"
 export EVAL_AUDITOR_USERNAME=eval_auditor
