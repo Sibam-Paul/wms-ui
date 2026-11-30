@@ -1,42 +1,34 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { api, tokenStorage } from '../lib/api';
 import type { User } from '../types/api';
-
-interface AuthContextValue {
-  user: User | null;
-  loading: boolean;
-  login: (username: string, password: string) => Promise<User>;
-  logout: () => void;
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null);
+import { AuthContext } from './auth-context';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => Boolean(tokenStorage.getAccess()));
 
   useEffect(() => {
     const token = tokenStorage.getAccess();
-    if (!token) {
-      setLoading(false);
-      return;
-    }
+    if (!token) return;
+
+    let active = true;
 
     api
       .me()
-      .then((profile) => setUser(profile))
+      .then((profile) => {
+        if (active) setUser(profile);
+      })
       .catch(() => {
         tokenStorage.clear();
-        setUser(null);
+        if (active) setUser(null);
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const login = useCallback(async (username: string, password: string) => {
@@ -56,10 +48,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
-  return ctx;
 }
