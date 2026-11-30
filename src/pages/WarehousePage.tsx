@@ -72,6 +72,7 @@ export function WarehousePage() {
     setLoadOpen(true);
   };
 
+  // fixed 409 conflict error when unloading a pallet that was already unloaded by another user
   const loadMutation = useMutation({
     mutationFn: api.loadPallet,
     onSuccess: async (res) => {
@@ -88,6 +89,7 @@ export function WarehousePage() {
     },
   });
 
+  // fixed 409 conflict error when unloading a pallet that was already unloaded by another user
   const unloadMutation = useMutation({
     mutationFn: api.unloadPallet,
     onSuccess: async (res) => {
