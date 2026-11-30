@@ -56,6 +56,10 @@ export function WarehousePage() {
     [mapQuery.data]
   );
 
+  const effectiveDestination = freeLocations.some((l) => l.code === destination)
+    ? destination
+    : (freeLocations[0]?.code ?? '');
+
   const selectedLocation = selectedCode ? locationByCode.get(selectedCode) ?? null : null;
 
   const openLoadModal = (preselectedCode?: string) => {
@@ -80,6 +84,7 @@ export function WarehousePage() {
     onError: (err) => {
       const msg = err instanceof ApiError ? err.message : 'Failed to load pallet.';
       setFormError(msg);
+      void queryClient.invalidateQueries({ queryKey: ['warehouse-map'] });
     },
   });
 
@@ -92,7 +97,10 @@ export function WarehousePage() {
       setSelectedCode(null);
       setFeedback({ type: 'success', text: res.detail });
     },
-    onError: (err) => {
+    onError: async (err) => {
+      await queryClient.invalidateQueries({ queryKey: ['warehouse-map'] });
+      await queryClient.invalidateQueries({ queryKey: ['auditor-dashboard'] });
+      setSelectedCode(null);
       const msg = err instanceof ApiError ? err.message : 'Failed to unload pallet.';
       setFeedback({ type: 'error', text: msg });
     },
@@ -107,7 +115,7 @@ export function WarehousePage() {
       setFormError('Quantity must be a whole number of at least 1.');
       return;
     }
-    if (!destination) {
+    if (!effectiveDestination) {
       setFormError('Select a free destination bay.');
       return;
     }
@@ -117,7 +125,7 @@ export function WarehousePage() {
       barcode: barcode.trim(),
       item_name: itemName.trim(),
       quantity: parsedQty,
-      destination,
+      destination: effectiveDestination,
     });
   };
 
@@ -556,7 +564,7 @@ export function WarehousePage() {
               <select
                 id="destination"
                 required
-                value={destination}
+                value={effectiveDestination}
                 onChange={(e) => setDestination(e.target.value)}
                 className="w-full min-h-[44px] sm:min-h-[38px] rounded-md border border-zinc-500 dark:border-zinc-500 bg-white dark:bg-zinc-950 px-3 py-2 text-sm font-mono text-zinc-950 dark:text-zinc-50"
               >
