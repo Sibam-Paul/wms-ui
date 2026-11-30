@@ -100,12 +100,13 @@ flowchart BT
 
 ## 5. Historical Occupancy Chart Definition
 
-The Auditor Dashboard presents a **7-day stacked bar chart** showing Occupied vs. Free storage capacity (always summing to **24 total storage bays**):
+The Auditor Dashboard presents a **7-day stacked bar chart** showing Occupied vs. Free storage capacity (always summing to **24 total storage bays**, excluding transfer point `A1`):
 
-- **Past 6 days (`T-6` through `T-1`):** Reproducible synthetic end-of-day occupancy snapshots (`[11, 13, 14, 12, 16, 15]` occupied out of 24) seeded idempotently by `seed_demo` into `DailyOccupancySnapshot` with `is_synthetic=True`.
-- **Today (`T`, labelled `Live`):** Always computed dynamically from `Pallet.objects.filter(status="IN_STOCK").count()` and `24 - occupied_count` at request time.
+- **Recorded past days (`T-6` through `T-1`):** Read directly from `DailyOccupancySnapshot`. On a fresh database, `seed_demo` idempotently seeds 6 synthetic end-of-day snapshots (`[11, 13, 14, 12, 16, 15]` occupied bays, marked `is_synthetic=True`). Whenever technicians perform Load or Unload operations, `_sync_today_snapshot()` atomically updates that date's snapshot row (`is_synthetic=False`) in the database, so real operational days roll naturally into the 7-day chart on subsequent days.
+- **Unrecorded idle past days:** If a past day in the 6-day window has no stored snapshot row (for instance, during extended idle stretches on the long-running hosted demo), the API falls back deterministically by calendar date (`FALLBACK_HISTORY_OCCUPIED[day.toordinal() % 6]`, marked `is_synthetic=True`). Keying by ordinal date keeps each calendar day's bar height consistent across repeat visits rather than dropping to zero or shifting at midnight.
+- **Today (`T`, labelled `Live`):** Always computed dynamically at request time from `Pallet.objects.filter(status="IN_STOCK").count()` and `24 - occupied_count`.
 
-This guarantees that the chart's current-day bar never drifts out of sync with the live KPI cards or the warehouse floor map when technicians load or unload pallets.
+This guarantees that real warehouse activity persists into historical reporting, the hosted demo stays visually populated over multi-month stretches, and today's bar never drifts out of sync with the live KPI cards or the 5×5 floor map.
 
 ## 6. Assumptions, Validation & Failure Handling
 
