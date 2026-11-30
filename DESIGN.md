@@ -25,6 +25,45 @@ Relational Database
    └── Hosted demo:      Managed Neon PostgreSQL via DATABASE_URL (SSL)
 ```
 
+```mermaid
+flowchart BT
+ subgraph client["React + TypeScript SPA"]
+        UI["UI Components<br>Tailwind CSS"]
+        Query["TanStack Query<br>Caching &amp; Sync"]
+        Charts["Recharts<br>Data Visualization"]
+        Vite["Vite<br>Build &amp; Dev"]
+  end
+ subgraph api["Django 5/6 + DRF"]
+        Auth["SimpleJWT<br>Authentication"]
+        Accounts["Accounts App<br>User, Roles, Permissions"]
+        Warehouse["Warehouse App<br>Locations, Pallets, Shuttle"]
+        Logs["Movement Logs<br>Daily Snapshots"]
+  end
+ subgraph db["Relational Database"]
+        SQLite["SQLite<br>Local Evaluation"]
+        PostgreSQL["Neon PostgreSQL<br>Hosted Demo"]
+  end
+    UI -- HTTPS JSON --> Auth
+    UI -- Bearer JWT --> Warehouse
+    Query -- "3s Active-Tab Polling<br>Floor Map" --> Warehouse
+    Query -- Instant Cache Invalidation --> Warehouse
+    Charts -- Query Results --> Query
+    Vite -- Build --> UI
+    Auth -- Validate Token --> Accounts
+    Warehouse -- CRUD Locations<br>Pallets, Shuttle --> Logs
+    Accounts -- SQLITE_PATH --> SQLite
+    Accounts -- DATABASE_URL --> PostgreSQL
+    Warehouse -- SQLITE_PATH --> SQLite
+    Warehouse -- DATABASE_URL --> PostgreSQL
+    Logs -- SQLITE_PATH --> SQLite
+    Logs -- DATABASE_URL --> PostgreSQL
+
+    classDef clientStyle stroke:#818cf8,fill:#eef2ff
+    classDef apiStyle stroke:#2dd4bf,fill:#f0fdfa
+    classDef dbStyle stroke:#fb923c,fill:#fff7ed
+    classDef dataFlow stroke:#a78bfa,fill:#f5f3ff
+```
+
 ### Key Architectural Choices
 
 - **JWT Bearer Authentication (`djangorestframework-simplejwt`):** Chosen over session cookies because the hosted UI (Vercel) and API (Render) run on different top-level domains, where third-party cookie restrictions (`SameSite=None`, browser privacy policies) frequently break cross-origin cookie sessions. Bearer tokens also make automated API and Playwright verification straightforward.
