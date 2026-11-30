@@ -4,19 +4,19 @@ import { api } from '../lib/api';
 import type { ShuttleStatus } from '../types/api';
 
 const STATUS_BADGE: Record<ShuttleStatus['status'], string> = {
-  IDLE: 'bg-sky-100 dark:bg-sky-950/80 text-sky-800 dark:text-sky-300 border-sky-200 dark:border-sky-800',
+  IDLE: 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-slate-500 dark:border-slate-500',
   ACTIVE:
-    'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+    'bg-green-100 dark:bg-green-950 text-green-900 dark:text-green-200 border-green-700 dark:border-green-500',
   CHARGING:
-    'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800',
+    'bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-200 border-amber-700 dark:border-amber-500',
   MAINTENANCE:
-    'bg-red-100 dark:bg-red-950/80 text-red-800 dark:text-red-300 border-red-200 dark:border-red-800',
+    'bg-red-100 dark:bg-red-950 text-red-900 dark:text-red-200 border-red-600 dark:border-red-500',
 };
 
 function batteryBarColor(pct: number): string {
-  if (pct >= 60) return 'bg-emerald-500';
-  if (pct >= 25) return 'bg-amber-500';
-  return 'bg-red-500';
+  if (pct >= 60) return 'bg-green-600 dark:bg-green-500';
+  if (pct >= 25) return 'bg-amber-600 dark:bg-amber-500';
+  return 'bg-red-600 dark:bg-red-500';
 }
 
 export function ShuttlePage() {
@@ -28,27 +28,29 @@ export function ShuttlePage() {
   });
 
   return (
-    <div className="space-y-6 max-w-3xl">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="space-y-5 max-w-3xl">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Shuttle Status</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
-            Live database-backed telemetry for the warehouse transfer shuttle operating from bay A1.
+          <h1 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-zinc-50 tracking-tight">
+            Shuttle Status
+          </h1>
+          <p className="font-mono text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
+            Bay A1 transfer unit · 5s telemetry poll
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => shuttleQuery.refetch()}
-          className="inline-flex items-center gap-1.5 self-start sm:self-auto px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+          className="inline-flex items-center justify-center gap-1.5 self-start sm:self-auto min-h-[44px] sm:min-h-[38px] px-3.5 py-2 text-sm font-medium text-zinc-900 dark:text-zinc-100 bg-white dark:bg-zinc-900 border border-zinc-500 dark:border-zinc-500 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
         >
-          <RefreshCw className={`w-4 h-4 ${shuttleQuery.isFetching ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-4 h-4 ${shuttleQuery.isFetching ? 'animate-spin' : ''}`} aria-hidden="true" />
           Refresh
         </button>
       </div>
 
       {shuttleQuery.isLoading && (
-        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-10 text-center text-slate-500 dark:text-slate-400">
+        <div className="bg-white dark:bg-zinc-900 rounded-lg border border-zinc-300 dark:border-zinc-700 p-8 text-center font-mono text-sm text-zinc-600 dark:text-zinc-400">
           Loading shuttle telemetry...
         </div>
       )}
@@ -56,26 +58,33 @@ export function ShuttlePage() {
       {shuttleQuery.isError && (
         <div
           role="alert"
-          className="bg-red-50 dark:bg-red-950/70 border border-red-200 dark:border-red-800 rounded-xl p-4 text-sm text-red-700 dark:text-red-300"
+          className="bg-red-50 dark:bg-red-950/70 border border-red-600 dark:border-red-500 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-sm text-red-900 dark:text-red-200"
         >
-          Failed to load shuttle status. Please refresh or check API availability.
+          <span>Failed to load shuttle telemetry. Check API availability and retry.</span>
+          <button
+            type="button"
+            onClick={() => shuttleQuery.refetch()}
+            className="self-start sm:self-auto min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-md border border-red-700 dark:border-red-400 font-semibold hover:bg-red-100 dark:hover:bg-red-900/60 transition-colors"
+          >
+            Retry
+          </button>
         </div>
       )}
 
       {shuttleQuery.data && (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden transition-colors duration-200">
-          <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="bg-white dark:bg-zinc-900 rounded-lg border border-zinc-300 dark:border-zinc-700 overflow-hidden">
+          <div className="p-5 sm:p-6 border-b border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                <Cpu className="w-6 h-6" />
+              <div className="w-11 h-11 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 flex items-center justify-center shrink-0">
+                <Cpu className="w-5 h-5" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
                   Shuttle Identifier
                 </p>
                 <h2
                   data-testid="shuttle-identifier"
-                  className="text-2xl font-bold text-slate-900 dark:text-slate-100 font-mono"
+                  className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-zinc-50 font-mono tabular-nums"
                 >
                   {shuttleQuery.data.identifier}
                 </h2>
@@ -83,10 +92,10 @@ export function ShuttlePage() {
             </div>
 
             <div className="flex items-center gap-2">
-              <Activity className="w-4 h-4 text-slate-400 dark:text-slate-500" />
+              <Activity className="w-4 h-4 text-zinc-600 dark:text-zinc-400" aria-hidden="true" />
               <span
                 data-testid="shuttle-status"
-                className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide border ${
+                className={`inline-flex items-center px-2.5 py-1 rounded font-mono text-xs font-bold uppercase tracking-wider border ${
                   STATUS_BADGE[shuttleQuery.data.status]
                 }`}
               >
@@ -95,23 +104,23 @@ export function ShuttlePage() {
             </div>
           </div>
 
-          <div className="p-6 space-y-6">
+          <div className="p-5 sm:p-6 space-y-5">
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
-                  <BatteryCharging className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+                <span className="inline-flex items-center gap-2 text-sm font-medium text-zinc-800 dark:text-zinc-200">
+                  <BatteryCharging className="w-4 h-4 text-zinc-600 dark:text-zinc-400" aria-hidden="true" />
                   Battery Charge
                 </span>
                 <span
                   data-testid="shuttle-battery"
-                  className="text-lg font-bold text-slate-900 dark:text-slate-100 tabular-nums"
+                  className="font-mono text-lg font-bold text-zinc-950 dark:text-zinc-50 tabular-nums"
                 >
                   {shuttleQuery.data.battery_percentage}%
                 </span>
               </div>
 
               <div
-                className="w-full h-3.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden border border-slate-200 dark:border-slate-700"
+                className="w-full h-3.5 bg-zinc-200 dark:bg-zinc-800 rounded overflow-hidden border border-zinc-400 dark:border-zinc-600"
                 role="progressbar"
                 aria-valuenow={shuttleQuery.data.battery_percentage}
                 aria-valuemin={0}
@@ -127,22 +136,22 @@ export function ShuttlePage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800 text-sm">
-              <div className="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-4 border border-slate-200 dark:border-slate-700">
-                <p className="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-zinc-200 dark:border-zinc-800 text-sm">
+              <div className="bg-zinc-50 dark:bg-zinc-950 rounded-md p-4 border border-zinc-300 dark:border-zinc-700">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
                   Home Transfer Bay
                 </p>
-                <p className="font-semibold text-slate-900 dark:text-slate-100 mt-1">
-                  A1 (Entry / Exit Point)
+                <p className="font-mono font-semibold text-zinc-950 dark:text-zinc-50 mt-1">
+                  A1 · Entry / Exit Point
                 </p>
               </div>
 
-              <div className="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-4 border border-slate-200 dark:border-slate-700">
-                <p className="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5" />
+              <div className="bg-zinc-50 dark:bg-zinc-950 rounded-md p-4 border border-zinc-300 dark:border-zinc-700">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                   Last Updated
                 </p>
-                <p className="font-semibold text-slate-900 dark:text-slate-100 mt-1">
+                <p className="font-mono tabular-nums font-semibold text-zinc-950 dark:text-zinc-50 mt-1">
                   {new Date(shuttleQuery.data.updated_at).toLocaleString()}
                 </p>
               </div>
