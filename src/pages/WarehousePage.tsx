@@ -8,8 +8,9 @@ import {
   Plus,
   RefreshCw,
   Trash2,
-  X,
 } from 'lucide-react';
+import { FeedbackBanner } from '../components/FeedbackBanner';
+import { Modal } from '../components/Modal';
 import { useAuth } from '../context/auth-context';
 import { api, ApiError } from '../lib/api';
 import type { StorageLocation } from '../types/api';
@@ -28,7 +29,6 @@ export function WarehousePage() {
     null
   );
 
-  // Load form fields
   const [palletNumber, setPalletNumber] = useState('');
   const [barcode, setBarcode] = useState('');
   const [itemName, setItemName] = useState('');
@@ -108,7 +108,7 @@ export function WarehousePage() {
       return;
     }
     if (!destination) {
-      setFormError('Please select a free destination storage location.');
+      setFormError('Select a free destination bay.');
       return;
     }
 
@@ -124,23 +124,24 @@ export function WarehousePage() {
   const summary = mapQuery.data?.summary;
 
   return (
-    <div className="space-y-6">
-      {/* Header row */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="space-y-4 sm:space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Warehouse Floor Map</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
-            5×5 grid (24 storage bays + A1 shuttle transfer point). Auto-syncs every 3 seconds.
+          <h1 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-zinc-50 tracking-tight">
+            Warehouse Floor Map
+          </h1>
+          <p className="font-mono text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
+            24 Storage Bays · A1 Shuttle Transfer · 3s Sync
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => mapQuery.refetch()}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 text-sm font-medium text-zinc-900 dark:text-zinc-100 bg-white dark:bg-zinc-900 border border-zinc-500 dark:border-zinc-500 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
           >
-            <RefreshCw className={`w-4 h-4 ${mapQuery.isFetching ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${mapQuery.isFetching ? 'animate-spin' : ''}`} aria-hidden="true" />
             Refresh
           </button>
 
@@ -150,115 +151,102 @@ export function WarehousePage() {
               data-testid="open-load-dialog-btn"
               onClick={() => openLoadModal()}
               disabled={freeLocations.length === 0}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-indigo-600 dark:bg-indigo-500 rounded-lg hover:bg-indigo-700 dark:hover:bg-indigo-600 disabled:opacity-50 cursor-pointer transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-4 py-2 text-sm font-semibold text-white dark:text-zinc-950 bg-zinc-900 dark:bg-zinc-100 rounded-md hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-50 transition-colors"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4" aria-hidden="true" />
               Load Pallet
             </button>
           )}
         </div>
       </div>
 
-      {/* Feedback Banner */}
       {feedback && (
-        <div
-          role={feedback.type === 'error' ? 'alert' : 'status'}
-          data-testid="warehouse-feedback"
-          className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${
-            feedback.type === 'success'
-              ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-200'
-              : 'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/70 text-red-800 dark:text-red-200'
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            {feedback.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-            ) : (
-              <AlertCircle className="w-4 h-4 shrink-0" />
-            )}
-            <span>{feedback.text}</span>
-          </div>
-          <button
-            type="button"
-            aria-label="Dismiss message"
-            onClick={() => setFeedback(null)}
-            className="p-1 rounded hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+        <FeedbackBanner
+          type={feedback.type}
+          text={feedback.text}
+          testId="warehouse-feedback"
+          onDismiss={() => setFeedback(null)}
+        />
       )}
 
-      {/* Legend & Live Counters */}
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4 transition-colors duration-200">
-        <div className="flex flex-wrap items-center gap-4 text-sm" aria-label="Map legend">
+      <div className="bg-white dark:bg-zinc-900 rounded-lg border border-zinc-300 dark:border-zinc-700 px-3.5 py-3 sm:px-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm" aria-label="Map legend">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center justify-center w-6 h-6 rounded bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-500 dark:border-emerald-600 text-emerald-700 dark:text-emerald-300">
-              <CheckCircle2 className="w-3.5 h-3.5" />
+            <span className="inline-flex items-center justify-center w-6 h-6 rounded bg-green-100 dark:bg-green-950/80 border border-green-700 dark:border-green-500 text-green-800 dark:text-green-300">
+              <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
             </span>
-            <span className="font-medium text-slate-700 dark:text-slate-300">Free Storage</span>
+            <span className="font-medium text-zinc-800 dark:text-zinc-200">Free Bay</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center justify-center w-6 h-6 rounded bg-red-100 dark:bg-red-950/80 border border-red-500 dark:border-red-600 text-red-700 dark:text-red-300">
-              <Package className="w-3.5 h-3.5" />
+            <span className="inline-flex items-center justify-center w-6 h-6 rounded bg-red-100 dark:bg-red-950/80 border border-red-600 dark:border-red-500 text-red-800 dark:text-red-300">
+              <Package className="w-3.5 h-3.5" aria-hidden="true" />
             </span>
-            <span className="font-medium text-slate-700 dark:text-slate-300">Occupied Storage</span>
+            <span className="font-medium text-zinc-800 dark:text-zinc-200">Occupied Bay</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center justify-center w-6 h-6 rounded bg-sky-100 dark:bg-sky-950/80 border-2 border-dashed border-sky-500 dark:border-sky-600 text-sky-700 dark:text-sky-300">
-              <ArrowLeftRight className="w-3.5 h-3.5" />
+            <span className="inline-flex items-center justify-center w-6 h-6 rounded bg-slate-200 dark:bg-slate-800 border-2 border-dashed border-slate-600 dark:border-slate-400 text-slate-800 dark:text-slate-200">
+              <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
             </span>
-            <span className="font-medium text-slate-700 dark:text-slate-300">Transfer Point (A1)</span>
+            <span className="font-medium text-zinc-800 dark:text-zinc-200">Transfer (A1)</span>
           </div>
         </div>
 
         {summary && (
-          <div className="flex items-center gap-4 text-sm font-medium">
-            <span className="text-red-700 dark:text-red-400" data-testid="map-occupied-count">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs sm:text-sm font-mono tabular-nums font-semibold pt-2 md:pt-0 border-t md:border-t-0 border-zinc-200 dark:border-zinc-800">
+            <span
+              className="px-2 py-1 rounded bg-red-50 dark:bg-red-950/60 border border-red-600/50 dark:border-red-500/60 text-red-900 dark:text-red-200"
+              data-testid="map-occupied-count"
+            >
               Occupied: {summary.occupied_count} / {summary.total_storage_slots}
             </span>
-            <span className="text-emerald-700 dark:text-emerald-400" data-testid="map-free-count">
+            <span
+              className="px-2 py-1 rounded bg-green-50 dark:bg-green-950/60 border border-green-700/50 dark:border-green-500/60 text-green-900 dark:text-green-200"
+              data-testid="map-free-count"
+            >
               Free: {summary.free_count} / {summary.total_storage_slots}
             </span>
           </div>
         )}
       </div>
 
-      {/* Loading / Error states */}
       {mapQuery.isLoading && (
-        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-10 text-center text-slate-500 dark:text-slate-400">
-          Loading warehouse floor state...
+        <div className="bg-white dark:bg-zinc-900 rounded-lg border border-zinc-300 dark:border-zinc-700 p-8 text-center font-mono text-sm text-zinc-600 dark:text-zinc-400">
+          Loading bay matrix telemetry...
         </div>
       )}
 
       {mapQuery.isError && (
         <div
           role="alert"
-          className="bg-red-50 dark:bg-red-950/70 border border-red-200 dark:border-red-800 rounded-xl p-4 text-sm text-red-700 dark:text-red-300"
+          className="bg-red-50 dark:bg-red-950/70 border border-red-600 dark:border-red-500 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-sm text-red-900 dark:text-red-200"
         >
-          Failed to load warehouse map. Please refresh or check API status.
+          <span>Failed to fetch warehouse bay matrix. Check API connectivity and retry.</span>
+          <button
+            type="button"
+            onClick={() => mapQuery.refetch()}
+            className="self-start sm:self-auto min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-md border border-red-700 dark:border-red-400 font-semibold hover:bg-red-100 dark:hover:bg-red-900/60 transition-colors"
+          >
+            Retry
+          </button>
         </div>
       )}
 
-      {/* 5x5 Warehouse Grid */}
       {mapQuery.data && (
-        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-2 sm:p-5 transition-colors duration-200">
-          <div className="grid grid-cols-[16px_repeat(5,minmax(0,1fr))] sm:grid-cols-[36px_repeat(5,minmax(0,1fr))] gap-1.5 sm:gap-3">
-            {/* Top-left corner + Column headers A-E */}
+        <div className="bg-white dark:bg-zinc-900 rounded-lg border border-zinc-300 dark:border-zinc-700 p-2.5 sm:p-5">
+          <div className="grid grid-cols-[18px_repeat(5,minmax(0,1fr))] sm:grid-cols-[32px_repeat(5,minmax(0,1fr))] gap-1.5 sm:gap-2.5">
             <div />
             {COLS.map((col) => (
               <div
                 key={col}
-                className="text-center text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 pb-0.5 sm:pb-1"
+                className="text-center font-mono text-xs sm:text-sm font-bold text-zinc-600 dark:text-zinc-400 pb-0.5 sm:pb-1"
               >
                 {col}
               </div>
             ))}
 
-            {/* Rows 1-5 */}
             {ROWS.map((row) => (
               <div key={row} className="contents">
-                <div className="flex items-center justify-center text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400">
+                <div className="flex items-center justify-center font-mono text-xs sm:text-sm font-bold text-zinc-600 dark:text-zinc-400">
                   {row}
                 </div>
 
@@ -274,20 +262,23 @@ export function WarehousePage() {
                         data-testid={`cell-${code}`}
                         data-state="TRANSFER"
                         aria-label={`Location ${code}: Transfer point`}
-                        className="overflow-hidden rounded-lg sm:rounded-xl border-2 border-dashed border-sky-400 dark:border-sky-700 bg-sky-50 dark:bg-sky-950/50 p-1.5 sm:p-3 min-h-[64px] sm:min-h-[104px] flex flex-col justify-between transition-colors"
+                        className="overflow-hidden rounded-md border-2 border-dashed border-slate-600 dark:border-slate-400 bg-slate-100 dark:bg-slate-800/80 transfer-hatch p-1.5 sm:p-3 min-h-[64px] sm:min-h-[104px] flex flex-col justify-between"
                       >
                         <div className="flex items-center justify-between gap-0.5">
-                          <span className="text-[11px] sm:text-sm font-bold text-sky-900 dark:text-sky-100">
+                          <span className="font-mono tabular-nums text-[11px] sm:text-sm font-bold text-slate-900 dark:text-slate-100">
                             {code}
                           </span>
-                          <ArrowLeftRight className="w-3 h-3 sm:w-4 sm:h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+                          <ArrowLeftRight
+                            className="w-3 h-3 sm:w-4 sm:h-4 text-slate-700 dark:text-slate-300 shrink-0"
+                            aria-hidden="true"
+                          />
                         </div>
                         <div className="min-w-0">
-                          <span className="inline-block max-w-full truncate text-[9px] sm:text-xs font-semibold uppercase tracking-tight sm:tracking-wide text-sky-800 dark:text-sky-200 bg-sky-200/70 dark:bg-sky-900/80 px-1 sm:px-1.5 py-0.5 rounded leading-none">
-                            <span className="sm:hidden">Xfer</span>
-                            <span className="hidden sm:inline">Transfer</span>
+                          <span className="inline-block max-w-full truncate font-mono text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100 bg-slate-300/80 dark:bg-slate-700 px-1 sm:px-1.5 py-0.5 rounded leading-none">
+                            <span className="sm:hidden">XFER</span>
+                            <span className="hidden sm:inline">TRANSFER</span>
                           </span>
-                          <p className="hidden sm:block text-[11px] text-sky-700 dark:text-sky-300 mt-1 leading-tight">
+                          <p className="hidden sm:block text-[11px] font-medium text-slate-700 dark:text-slate-300 mt-1 leading-tight">
                             Entry / Exit Bay
                           </p>
                         </div>
@@ -316,46 +307,56 @@ export function WarehousePage() {
                           openLoadModal(code);
                         }
                       }}
-                      className={`overflow-hidden text-left rounded-lg sm:rounded-xl border-2 p-1.5 sm:p-3 min-h-[64px] sm:min-h-[104px] flex flex-col justify-between transition-all ${
+                      className={`overflow-hidden text-left rounded-md border-2 p-1.5 sm:p-3 min-h-[64px] sm:min-h-[104px] flex flex-col justify-between transition-colors ${
                         isOccupied
-                          ? 'bg-red-50 dark:bg-red-950/45 border-red-400 dark:border-red-700 hover:bg-red-100 dark:hover:bg-red-950/75 cursor-pointer'
-                          : `bg-emerald-50 dark:bg-emerald-950/45 border-emerald-400 dark:border-emerald-700 ${
+                          ? 'bg-red-50 dark:bg-red-950/50 border-red-600 dark:border-red-500 hover:bg-red-100 dark:hover:bg-red-950/80 active:bg-red-200/70'
+                          : `bg-green-50 dark:bg-green-950/50 border-green-700 dark:border-green-500 ${
                               canOperateStock
-                                ? 'hover:bg-emerald-100 dark:hover:bg-emerald-950/75 cursor-pointer'
-                                : 'cursor-default'
+                                ? 'hover:bg-green-100 dark:hover:bg-green-950/80 active:bg-green-200/70'
+                                : 'cursor-default!'
                             }`
-                      } ${isSelected ? 'ring-2 ring-indigo-600 dark:ring-indigo-400 ring-offset-1 dark:ring-offset-slate-900' : ''}`}
+                      } ${
+                        isSelected
+                          ? 'ring-2 ring-amber-600 dark:ring-amber-400 ring-offset-2 ring-offset-white dark:ring-offset-zinc-900'
+                          : ''
+                      }`}
                     >
-                      <div className="flex items-center justify-between gap-0.5">
+                      <div className="flex items-center justify-between gap-0.5 w-full">
                         <span
-                          className={`text-[11px] sm:text-sm font-bold ${
-                            isOccupied ? 'text-red-900 dark:text-red-100' : 'text-emerald-900 dark:text-emerald-100'
+                          className={`font-mono tabular-nums text-[11px] sm:text-sm font-bold ${
+                            isOccupied
+                              ? 'text-red-950 dark:text-red-100'
+                              : 'text-green-950 dark:text-green-100'
                           }`}
                         >
                           {code}
                         </span>
                         {isOccupied ? (
-                          <Package className="w-3 h-3 sm:w-4 sm:h-4 text-red-600 dark:text-red-400 shrink-0" />
+                          <Package
+                            className="w-3 h-3 sm:w-4 sm:h-4 text-red-700 dark:text-red-300 shrink-0"
+                            aria-hidden="true"
+                          />
                         ) : (
-                          <CheckCircle2 className="w-3 h-3 sm:w-4 sm:h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                          <CheckCircle2
+                            className="w-3 h-3 sm:w-4 sm:h-4 text-green-700 dark:text-green-300 shrink-0"
+                            aria-hidden="true"
+                          />
                         )}
                       </div>
 
-                      <div className="min-w-0">
+                      <div className="min-w-0 w-full">
                         <span
-                          className={`inline-block max-w-full truncate text-[9px] sm:text-xs font-semibold uppercase tracking-tight sm:tracking-wide px-1 sm:px-1.5 py-0.5 rounded leading-none ${
+                          className={`inline-block max-w-full truncate font-mono text-[9px] sm:text-[11px] font-bold uppercase tracking-wider px-1 sm:px-1.5 py-0.5 rounded leading-none ${
                             isOccupied
-                              ? 'bg-red-200/80 dark:bg-red-900/70 text-red-900 dark:text-red-200'
-                              : 'bg-emerald-200/80 dark:bg-emerald-900/70 text-emerald-900 dark:text-emerald-200'
+                              ? 'bg-red-200 dark:bg-red-900 text-red-950 dark:text-red-100'
+                              : 'bg-green-200 dark:bg-green-900 text-green-950 dark:text-green-100'
                           }`}
                         >
-                          <span className="sm:hidden">{isOccupied ? 'Occ' : 'Free'}</span>
-                          <span className="hidden sm:inline">
-                            {isOccupied ? 'Occupied' : 'Free'}
-                          </span>
+                          <span className="sm:hidden">{isOccupied ? 'OCC' : 'FREE'}</span>
+                          <span className="hidden sm:inline">{isOccupied ? 'OCCUPIED' : 'FREE'}</span>
                         </span>
                         {isOccupied && loc.pallet && (
-                          <p className="hidden sm:block text-xs font-medium text-red-900 dark:text-red-200 truncate mt-1">
+                          <p className="hidden sm:block font-mono tabular-nums text-xs font-semibold text-red-950 dark:text-red-200 truncate mt-1">
                             {loc.pallet.pallet_number}
                           </p>
                         )}
@@ -368,62 +369,61 @@ export function WarehousePage() {
           </div>
         </div>
       )}
-      {/* Occupied Pallet Details Modal */}
-      {selectedLocation?.pallet && (
-        <div
-          className="fixed inset-0 z-40 bg-slate-900/50 dark:bg-slate-950/75 flex items-end sm:items-center justify-center p-0 sm:p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="pallet-modal-title"
-        >
-          <div className="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 p-6 space-y-5">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <span className="inline-block text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300 mb-1">
-                  Location {selectedLocation.code} · Occupied
-                </span>
-                <h2 id="pallet-modal-title" className="text-lg font-bold text-slate-900 dark:text-slate-100">
-                  Pallet {selectedLocation.pallet.pallet_number}
-                </h2>
-              </div>
-              <button
-                type="button"
-                aria-label="Close pallet details"
-                onClick={() => setSelectedCode(null)}
-                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
 
-            <dl className="grid grid-cols-2 gap-3 text-sm bg-slate-50 dark:bg-slate-800/60 rounded-xl p-4 border border-slate-200 dark:border-slate-700">
+      <Modal
+        open={Boolean(selectedLocation?.pallet)}
+        onClose={() => setSelectedCode(null)}
+        titleId="pallet-modal-title"
+        title={selectedLocation?.pallet ? `Pallet ${selectedLocation.pallet.pallet_number}` : ''}
+        closeLabel="Close pallet details"
+        badge={
+          selectedLocation ? (
+            <span className="inline-block font-mono text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-red-100 dark:bg-red-950 text-red-900 dark:text-red-200 border border-red-600/40 dark:border-red-500/50">
+              Bay {selectedLocation.code} · OCCUPIED
+            </span>
+          ) : null
+        }
+      >
+        {selectedLocation?.pallet && (
+          <div className="space-y-5">
+            <dl className="grid grid-cols-2 gap-3 text-sm bg-zinc-50 dark:bg-zinc-950 rounded-md p-4 border border-zinc-300 dark:border-zinc-700">
               <div className="col-span-2">
-                <dt className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase">Item / Product</dt>
-                <dd className="font-semibold text-slate-900 dark:text-slate-100 mt-0.5">
+                <dt className="text-[11px] font-semibold tracking-wider text-zinc-600 dark:text-zinc-400 uppercase">
+                  Item / Product
+                </dt>
+                <dd className="font-semibold text-zinc-950 dark:text-zinc-50 mt-0.5">
                   {selectedLocation.pallet.item_name}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase">Barcode</dt>
-                <dd className="font-mono text-slate-800 dark:text-slate-200 mt-0.5">
+                <dt className="text-[11px] font-semibold tracking-wider text-zinc-600 dark:text-zinc-400 uppercase">
+                  Barcode
+                </dt>
+                <dd className="font-mono tabular-nums text-zinc-900 dark:text-zinc-100 mt-0.5 break-all">
                   {selectedLocation.pallet.barcode}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase">Quantity</dt>
-                <dd className="font-semibold text-slate-900 dark:text-slate-100 mt-0.5">
+                <dt className="text-[11px] font-semibold tracking-wider text-zinc-600 dark:text-zinc-400 uppercase">
+                  Quantity
+                </dt>
+                <dd className="font-mono tabular-nums font-semibold text-zinc-950 dark:text-zinc-50 mt-0.5">
                   {selectedLocation.pallet.quantity} units
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase">Loaded By</dt>
-                <dd className="text-slate-800 dark:text-slate-200 mt-0.5">
+                <dt className="text-[11px] font-semibold tracking-wider text-zinc-600 dark:text-zinc-400 uppercase">
+                  Loaded By
+                </dt>
+                <dd className="font-mono text-zinc-900 dark:text-zinc-100 mt-0.5">
                   {selectedLocation.pallet.loaded_by_username || 'System'}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase">Loaded At</dt>
-                <dd className="text-slate-800 dark:text-slate-200 mt-0.5">
+                <dt className="text-[11px] font-semibold tracking-wider text-zinc-600 dark:text-zinc-400 uppercase">
+                  Loaded At
+                </dt>
+                <dd className="font-mono tabular-nums text-xs text-zinc-900 dark:text-zinc-100 mt-0.5">
                   {new Date(selectedLocation.pallet.loaded_at).toLocaleString()}
                 </dd>
               </div>
@@ -433,7 +433,7 @@ export function WarehousePage() {
               <button
                 type="button"
                 onClick={() => setSelectedCode(null)}
-                className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer transition-colors"
+                className="min-h-[44px] sm:min-h-[38px] px-4 py-2 text-sm font-medium text-zinc-900 dark:text-zinc-100 bg-white dark:bg-zinc-800 border border-zinc-500 dark:border-zinc-500 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
               >
                 Close
               </button>
@@ -444,172 +444,150 @@ export function WarehousePage() {
                   data-testid="unload-pallet-btn"
                   disabled={unloadMutation.isPending}
                   onClick={() => unloadMutation.mutate(selectedLocation.code)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-red-600 rounded-lg hover:bg-red-700 dark:hover:bg-red-500 disabled:opacity-60 cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-4 py-2 text-sm font-semibold text-white bg-red-700 rounded-md hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-700 disabled:opacity-60 transition-colors"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-4 h-4" aria-hidden="true" />
                   {unloadMutation.isPending ? 'Unloading...' : 'Unload via A1'}
                 </button>
               )}
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
 
-      {/* Load Pallet Dialog */}
-      {loadOpen && canOperateStock && (
-        <div
-          className="fixed inset-0 z-40 bg-slate-900/50 dark:bg-slate-950/75 flex items-end sm:items-center justify-center p-0 sm:p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="load-modal-title"
-        >
-          <div className="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 id="load-modal-title" className="text-lg font-bold text-slate-900 dark:text-slate-100">
-                  Load Pallet
-                </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Palletizes at A1 and transfers via shuttle to the chosen bay.
-                </p>
-              </div>
-              <button
-                type="button"
-                aria-label="Close load dialog"
-                onClick={() => setLoadOpen(false)}
-                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+      <Modal
+        open={loadOpen && canOperateStock}
+        onClose={() => setLoadOpen(false)}
+        titleId="load-modal-title"
+        title="Load Pallet"
+        subtitle="Assigns pallet at transfer bay A1 for shuttle storage."
+        closeLabel="Close load dialog"
+      >
+        {formError && (
+          <div
+            role="alert"
+            data-testid="load-form-error"
+            className="mb-4 flex items-start gap-2 rounded-md border border-red-600 dark:border-red-500 bg-red-50 dark:bg-red-950/70 px-3 py-2 text-sm text-red-900 dark:text-red-200"
+          >
+            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-red-700 dark:text-red-300" aria-hidden="true" />
+            <span>{formError}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleLoadSubmit} className="space-y-3.5">
+          <div>
+            <label
+              htmlFor="pallet-number"
+              className="block text-xs font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1"
+            >
+              Pallet Number
+            </label>
+            <input
+              id="pallet-number"
+              required
+              placeholder="PLT-2001"
+              value={palletNumber}
+              onChange={(e) => setPalletNumber(e.target.value)}
+              className="w-full min-h-[44px] sm:min-h-[38px] rounded-md border border-zinc-500 dark:border-zinc-500 bg-white dark:bg-zinc-950 px-3 py-2 text-sm font-mono text-zinc-950 dark:text-zinc-50 placeholder-zinc-500 dark:placeholder-zinc-400"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="barcode"
+              className="block text-xs font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1"
+            >
+              Barcode
+            </label>
+            <input
+              id="barcode"
+              required
+              placeholder="8901000002001"
+              value={barcode}
+              onChange={(e) => setBarcode(e.target.value)}
+              className="w-full min-h-[44px] sm:min-h-[38px] rounded-md border border-zinc-500 dark:border-zinc-500 bg-white dark:bg-zinc-950 px-3 py-2 text-sm font-mono text-zinc-950 dark:text-zinc-50 placeholder-zinc-500 dark:placeholder-zinc-400"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="item-name"
+              className="block text-xs font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1"
+            >
+              Item / Product Name
+            </label>
+            <input
+              id="item-name"
+              required
+              placeholder="Stepper Motor Assembly"
+              value={itemName}
+              onChange={(e) => setItemName(e.target.value)}
+              className="w-full min-h-[44px] sm:min-h-[38px] rounded-md border border-zinc-500 dark:border-zinc-500 bg-white dark:bg-zinc-950 px-3 py-2 text-sm text-zinc-950 dark:text-zinc-50 placeholder-zinc-500 dark:placeholder-zinc-400"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label
+                htmlFor="quantity"
+                className="block text-xs font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1"
               >
-                <X className="w-5 h-5" />
-              </button>
+                Quantity
+              </label>
+              <input
+                id="quantity"
+                type="number"
+                min={1}
+                step={1}
+                required
+                value={quantity}
+                onChange={(e) => setQuantity(e.target.value)}
+                className="w-full min-h-[44px] sm:min-h-[38px] rounded-md border border-zinc-500 dark:border-zinc-500 bg-white dark:bg-zinc-950 px-3 py-2 text-sm font-mono tabular-nums text-zinc-950 dark:text-zinc-50"
+              />
             </div>
 
-            {formError && (
-              <div
-                role="alert"
-                data-testid="load-form-error"
-                className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/70 px-3 py-2 text-sm text-red-700 dark:text-red-300"
+            <div>
+              <label
+                htmlFor="destination"
+                className="block text-xs font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1"
               >
-                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-                <span>{formError}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleLoadSubmit} className="space-y-3.5">
-              <div>
-                <label
-                  htmlFor="pallet-number"
-                  className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
-                >
-                  Pallet Number
-                </label>
-                <input
-                  id="pallet-number"
-                  required
-                  placeholder="e.g. PLT-2001"
-                  value={palletNumber}
-                  onChange={(e) => setPalletNumber(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="barcode"
-                  className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
-                >
-                  Barcode
-                </label>
-                <input
-                  id="barcode"
-                  required
-                  placeholder="e.g. 8901000002001"
-                  value={barcode}
-                  onChange={(e) => setBarcode(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="item-name"
-                  className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
-                >
-                  Item / Product Name
-                </label>
-                <input
-                  id="item-name"
-                  required
-                  placeholder="e.g. Stepper Motor Assembly"
-                  value={itemName}
-                  onChange={(e) => setItemName(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label
-                    htmlFor="quantity"
-                    className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
-                  >
-                    Quantity
-                  </label>
-                  <input
-                    id="quantity"
-                    type="number"
-                    min={1}
-                    step={1}
-                    required
-                    value={quantity}
-                    onChange={(e) => setQuantity(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="destination"
-                    className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
-                  >
-                    Destination Bay
-                  </label>
-                  <select
-                    id="destination"
-                    required
-                    value={destination}
-                    onChange={(e) => setDestination(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400"
-                  >
-                    {freeLocations.map((loc) => (
-                      <option key={loc.code} value={loc.code}>
-                        {loc.code} (Free)
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-2.5 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setLoadOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  data-testid="submit-load-btn"
-                  disabled={loadMutation.isPending}
-                  className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 dark:bg-indigo-500 rounded-lg hover:bg-indigo-700 dark:hover:bg-indigo-600 disabled:opacity-60 cursor-pointer transition-colors"
-                >
-                  {loadMutation.isPending ? 'Transferring...' : 'Confirm Load'}
-                </button>
-              </div>
-            </form>
+                Destination Bay
+              </label>
+              <select
+                id="destination"
+                required
+                value={destination}
+                onChange={(e) => setDestination(e.target.value)}
+                className="w-full min-h-[44px] sm:min-h-[38px] rounded-md border border-zinc-500 dark:border-zinc-500 bg-white dark:bg-zinc-950 px-3 py-2 text-sm font-mono text-zinc-950 dark:text-zinc-50"
+              >
+                {freeLocations.map((loc) => (
+                  <option key={loc.code} value={loc.code}>
+                    {loc.code} (Free)
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
-        </div>
-      )}
+
+          <div className="flex items-center justify-end gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={() => setLoadOpen(false)}
+              className="min-h-[44px] sm:min-h-[38px] px-4 py-2 text-sm font-medium text-zinc-900 dark:text-zinc-100 bg-white dark:bg-zinc-800 border border-zinc-500 dark:border-zinc-500 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              data-testid="submit-load-btn"
+              disabled={loadMutation.isPending}
+              className="min-h-[44px] sm:min-h-[38px] px-4 py-2 text-sm font-semibold text-white dark:text-zinc-950 bg-zinc-900 dark:bg-zinc-100 rounded-md hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-60 transition-colors"
+            >
+              {loadMutation.isPending ? 'Transferring...' : 'Confirm Load'}
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

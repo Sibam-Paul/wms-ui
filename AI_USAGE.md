@@ -4,6 +4,8 @@
 
 - **Gemini,Claude,Mistral AI:** Used as an implementation assistant throughout planning, scaffolding, coding, testing, deployment configuration, and documentation drafting.
 
+- Used [https://github.com/miqdadbadjuber/anti-slop](https://github.com/miqdadbadjuber/anti-slop) rulebook to refine UI hierarchy, contrast, copy, and mobile responsiveness, then re-verified with ESLint, npm run build, and Playwright.
+
 ## Tasks Supported
 
 - **Requirements analysis & system design:** Breaking down `Design_Round.md` into database invariants, API contracts, RBAC rules, and evaluation harness requirements (`SQLITE_PATH`, `evaluation.json`, `HOST`/`PORT`, `PLAYWRIGHT_JSON_OUTPUT_FILE`).

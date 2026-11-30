@@ -1,14 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  AlertCircle,
-  CheckCircle2,
-  KeyRound,
-  RotateCcw,
-  ShieldOff,
-  UserPlus,
-  X,
-} from 'lucide-react';
+import { AlertCircle, KeyRound, RotateCcw, ShieldOff, UserPlus } from 'lucide-react';
+import { FeedbackBanner } from '../components/FeedbackBanner';
+import { Modal } from '../components/Modal';
 import { useAuth } from '../context/auth-context';
 import { api, ApiError } from '../lib/api';
 import type { User, UserRole } from '../types/api';
@@ -23,14 +17,12 @@ export function UsersPage() {
     null
   );
 
-  // Create user modal state
   const [createOpen, setCreateOpen] = useState(false);
   const [newUsername, setNewUsername] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [newRole, setNewRole] = useState<UserRole>('TECHNICIAN');
   const [createError, setCreateError] = useState<string | null>(null);
 
-  // Reset password modal state
   const [resetTarget, setResetTarget] = useState<User | null>(null);
   const [resetPassword, setResetPassword] = useState('');
   const [resetError, setResetError] = useState<string | null>(null);
@@ -126,12 +118,14 @@ export function UsersPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">User Management</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
-            Create accounts, assign roles, reset passwords, and revoke or restore warehouse access.
+          <h1 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-zinc-50 tracking-tight">
+            User Management
+          </h1>
+          <p className="font-mono text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
+            Operator accounts, role permissions, and access status
           </p>
         </div>
 
@@ -142,51 +136,49 @@ export function UsersPage() {
             setCreateError(null);
             setCreateOpen(true);
           }}
-          className="inline-flex items-center gap-1.5 self-start sm:self-auto px-4 py-2 text-sm font-semibold text-white bg-indigo-600 dark:bg-indigo-500 rounded-lg hover:bg-indigo-700 dark:hover:bg-indigo-600 cursor-pointer transition-colors"
+          className="inline-flex items-center justify-center gap-1.5 self-start sm:self-auto min-h-[44px] sm:min-h-[38px] px-4 py-2 text-sm font-semibold text-white dark:text-zinc-950 bg-zinc-900 dark:bg-zinc-100 rounded-md hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors"
         >
-          <UserPlus className="w-4 h-4" />
+          <UserPlus className="w-4 h-4" aria-hidden="true" />
           Create User
         </button>
       </div>
 
       {feedback && (
-        <div
-          role={feedback.type === 'error' ? 'alert' : 'status'}
-          data-testid="users-feedback"
-          className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${
-            feedback.type === 'success'
-              ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-200'
-              : 'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/70 text-red-800 dark:text-red-200'
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            {feedback.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-            ) : (
-              <AlertCircle className="w-4 h-4 shrink-0" />
-            )}
-            <span>{feedback.text}</span>
-          </div>
-          <button
-            type="button"
-            aria-label="Dismiss message"
-            onClick={() => setFeedback(null)}
-            className="p-1 rounded hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+        <FeedbackBanner
+          type={feedback.type}
+          text={feedback.text}
+          testId="users-feedback"
+          onDismiss={() => setFeedback(null)}
+        />
       )}
 
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden transition-colors duration-200">
+      <div className="bg-white dark:bg-zinc-900 rounded-lg border border-zinc-300 dark:border-zinc-700 overflow-hidden">
         {usersQuery.isLoading ? (
-          <div className="p-10 text-center text-slate-500 dark:text-slate-400">Loading users...</div>
+          <div className="p-8 text-center font-mono text-sm text-zinc-600 dark:text-zinc-400">
+            Loading operator directory...
+          </div>
         ) : usersQuery.isError ? (
-          <div className="p-6 text-sm text-red-700 dark:text-red-300">Failed to load user list.</div>
+          <div
+            role="alert"
+            className="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-sm text-red-900 dark:text-red-200 bg-red-50 dark:bg-red-950/70"
+          >
+            <span>Failed to load user directory. Check API connectivity and retry.</span>
+            <button
+              type="button"
+              onClick={() => usersQuery.refetch()}
+              className="self-start sm:self-auto min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-md border border-red-700 dark:border-red-400 font-semibold hover:bg-red-100 dark:hover:bg-red-900/60 transition-colors"
+            >
+              Retry
+            </button>
+          </div>
+        ) : (usersQuery.data ?? []).length === 0 ? (
+          <div className="p-8 text-center text-sm text-zinc-600 dark:text-zinc-400">
+            No user accounts found. Create an operator account to grant floor access.
+          </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm border-collapse">
-              <thead className="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 dark:text-slate-400">
+              <thead className="bg-zinc-100 dark:bg-zinc-800/80 border-b border-zinc-300 dark:border-zinc-700 text-[11px] uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Username</th>
                   <th className="px-4 py-3 font-semibold">Role</th>
@@ -194,19 +186,19 @@ export function UsersPage() {
                   <th className="px-4 py-3 font-semibold text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
                 {(usersQuery.data ?? []).map((u) => {
                   const isSelf = currentUser?.id === u.id;
                   return (
                     <tr
                       key={u.id}
                       data-testid={`user-row-${u.username}`}
-                      className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+                      className="hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors"
                     >
-                      <td className="px-4 py-3 font-medium text-slate-900 dark:text-slate-100">
+                      <td className="px-4 py-3 font-mono font-semibold text-zinc-950 dark:text-zinc-50 whitespace-nowrap">
                         {u.username}{' '}
                         {isSelf && (
-                          <span className="ml-1.5 text-[11px] font-semibold px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+                          <span className="ml-1.5 font-mono text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-200 border border-amber-600/50">
                             You
                           </span>
                         )}
@@ -224,7 +216,7 @@ export function UsersPage() {
                               payload: { role: e.target.value as UserRole },
                             })
                           }
-                          className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-slate-200 disabled:bg-slate-100 dark:disabled:bg-slate-800/60 disabled:text-slate-500 dark:disabled:text-slate-500"
+                          className="min-h-[44px] sm:min-h-[34px] rounded-md border border-zinc-500 dark:border-zinc-500 bg-white dark:bg-zinc-950 px-2.5 py-1 font-mono text-xs font-semibold text-zinc-900 dark:text-zinc-100 disabled:bg-zinc-100 dark:disabled:bg-zinc-800/60 disabled:text-zinc-500 dark:disabled:text-zinc-400"
                         >
                           {ROLES.map((r) => (
                             <option key={r} value={r}>
@@ -234,12 +226,12 @@ export function UsersPage() {
                         </select>
                       </td>
 
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3 whitespace-nowrap">
                         <span
-                          className={`inline-block px-2 py-0.5 rounded text-xs font-semibold ${
+                          className={`inline-block px-2 py-0.5 rounded font-mono text-xs font-bold border ${
                             u.is_active
-                              ? 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300'
-                              : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-400'
+                              ? 'bg-green-100 dark:bg-green-950 text-green-900 dark:text-green-200 border-green-700/60 dark:border-green-500/60'
+                              : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-300 border-zinc-500'
                           }`}
                         >
                           {u.is_active ? 'Active' : 'Revoked'}
@@ -256,9 +248,9 @@ export function UsersPage() {
                               setResetPassword('');
                               setResetTarget(u);
                             }}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer transition-colors"
+                            className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[34px] px-2.5 py-1.5 text-xs font-medium text-zinc-900 dark:text-zinc-100 bg-white dark:bg-zinc-800 border border-zinc-500 dark:border-zinc-500 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-700 whitespace-nowrap transition-colors"
                           >
-                            <KeyRound className="w-3.5 h-3.5" />
+                            <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
                             Reset Password
                           </button>
 
@@ -268,9 +260,9 @@ export function UsersPage() {
                               data-testid={`revoke-user-btn-${u.username}`}
                               disabled={isSelf || revokeMutation.isPending}
                               onClick={() => revokeMutation.mutate(u.id)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/70 border border-red-200 dark:border-red-800 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/70 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                              className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[34px] px-2.5 py-1.5 text-xs font-semibold text-red-900 dark:text-red-200 bg-red-50 dark:bg-red-950/70 border border-red-600 dark:border-red-500 rounded-md hover:bg-red-100 dark:hover:bg-red-900/70 disabled:opacity-40 whitespace-nowrap transition-colors"
                             >
-                              <ShieldOff className="w-3.5 h-3.5" />
+                              <ShieldOff className="w-3.5 h-3.5" aria-hidden="true" />
                               Revoke
                             </button>
                           ) : (
@@ -284,9 +276,9 @@ export function UsersPage() {
                                   payload: { is_active: true },
                                 })
                               }
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800 rounded-lg hover:bg-emerald-100 dark:hover:bg-emerald-900/70 cursor-pointer transition-colors"
+                              className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[34px] px-2.5 py-1.5 text-xs font-semibold text-green-900 dark:text-green-200 bg-green-50 dark:bg-green-950/70 border border-green-700 dark:border-green-500 rounded-md hover:bg-green-100 dark:hover:bg-green-900/70 whitespace-nowrap transition-colors"
                             >
-                              <RotateCcw className="w-3.5 h-3.5" />
+                              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                               Restore
                             </button>
                           )}
@@ -301,190 +293,154 @@ export function UsersPage() {
         )}
       </div>
 
-      {/* Create User Modal */}
-      {createOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-slate-900/50 dark:bg-slate-950/75 flex items-end sm:items-center justify-center p-0 sm:p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="create-user-title"
-        >
-          <div className="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h2 id="create-user-title" className="text-lg font-bold text-slate-900 dark:text-slate-100">
-                Create User
-              </h2>
-              <button
-                type="button"
-                aria-label="Close create user dialog"
-                onClick={() => setCreateOpen(false)}
-                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {createError && (
-              <div
-                role="alert"
-                className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/70 px-3 py-2 text-sm text-red-700 dark:text-red-300"
-              >
-                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-                <span>{createError}</span>
-              </div>
-            )}
-
-            <form data-testid="create-user-form" onSubmit={handleCreateSubmit} className="space-y-4">
-              <div>
-                <label
-                  htmlFor="new-username"
-                  className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
-                >
-                  Username
-                </label>
-                <input
-                  id="new-username"
-                  required
-                  value={newUsername}
-                  onChange={(e) => setNewUsername(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="new-password"
-                  className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
-                >
-                  Initial Password
-                </label>
-                <input
-                  id="new-password"
-                  type="password"
-                  required
-                  minLength={8}
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="new-role"
-                  className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
-                >
-                  Role
-                </label>
-                <select
-                  id="new-role"
-                  value={newRole}
-                  onChange={(e) => setNewRole(e.target.value as UserRole)}
-                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400"
-                >
-                  {ROLES.map((r) => (
-                    <option key={r} value={r}>
-                      {r}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex items-center justify-end gap-2.5 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setCreateOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  data-testid="submit-create-user-btn"
-                  disabled={createMutation.isPending}
-                  className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 dark:bg-indigo-500 rounded-lg hover:bg-indigo-700 dark:hover:bg-indigo-600 disabled:opacity-60 cursor-pointer transition-colors"
-                >
-                  {createMutation.isPending ? 'Creating...' : 'Create User'}
-                </button>
-              </div>
-            </form>
+      <Modal
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        titleId="create-user-title"
+        title="Create User"
+        closeLabel="Close create user dialog"
+      >
+        {createError && (
+          <div
+            role="alert"
+            className="mb-4 flex items-start gap-2 rounded-md border border-red-600 dark:border-red-500 bg-red-50 dark:bg-red-950/70 px-3 py-2 text-sm text-red-900 dark:text-red-200"
+          >
+            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-red-700 dark:text-red-300" aria-hidden="true" />
+            <span>{createError}</span>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Reset Password Modal */}
-      {resetTarget && (
-        <div
-          className="fixed inset-0 z-40 bg-slate-900/50 dark:bg-slate-950/75 flex items-end sm:items-center justify-center p-0 sm:p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="reset-password-title"
-        >
-          <div className="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h2 id="reset-password-title" className="text-lg font-bold text-slate-900 dark:text-slate-100">
-                Reset Password: {resetTarget.username}
-              </h2>
-              <button
-                type="button"
-                aria-label="Close reset password dialog"
-                onClick={() => setResetTarget(null)}
-                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {resetError && (
-              <div
-                role="alert"
-                className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/70 px-3 py-2 text-sm text-red-700 dark:text-red-300"
-              >
-                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-                <span>{resetError}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleResetSubmit} className="space-y-4">
-              <div>
-                <label
-                  htmlFor="reset-password-input"
-                  className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
-                >
-                  New Password
-                </label>
-                <input
-                  id="reset-password-input"
-                  type="password"
-                  required
-                  minLength={8}
-                  value={resetPassword}
-                  onChange={(e) => setResetPassword(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2.5 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setResetTarget(null)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  data-testid="submit-reset-password-btn"
-                  disabled={resetMutation.isPending}
-                  className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 dark:bg-indigo-500 rounded-lg hover:bg-indigo-700 dark:hover:bg-indigo-600 disabled:opacity-60 cursor-pointer transition-colors"
-                >
-                  {resetMutation.isPending ? 'Saving...' : 'Update Password'}
-                </button>
-              </div>
-            </form>
+        <form data-testid="create-user-form" onSubmit={handleCreateSubmit} className="space-y-4">
+          <div>
+            <label
+              htmlFor="new-username"
+              className="block text-xs font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1"
+            >
+              Username
+            </label>
+            <input
+              id="new-username"
+              required
+              value={newUsername}
+              onChange={(e) => setNewUsername(e.target.value)}
+              className="w-full min-h-[44px] sm:min-h-[38px] rounded-md border border-zinc-500 dark:border-zinc-500 bg-white dark:bg-zinc-950 px-3 py-2 text-sm font-mono text-zinc-950 dark:text-zinc-50"
+            />
           </div>
-        </div>
-      )}
+
+          <div>
+            <label
+              htmlFor="new-password"
+              className="block text-xs font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1"
+            >
+              Initial Password
+            </label>
+            <input
+              id="new-password"
+              type="password"
+              required
+              minLength={8}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              className="w-full min-h-[44px] sm:min-h-[38px] rounded-md border border-zinc-500 dark:border-zinc-500 bg-white dark:bg-zinc-950 px-3 py-2 text-sm text-zinc-950 dark:text-zinc-50"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="new-role"
+              className="block text-xs font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1"
+            >
+              Role
+            </label>
+            <select
+              id="new-role"
+              value={newRole}
+              onChange={(e) => setNewRole(e.target.value as UserRole)}
+              className="w-full min-h-[44px] sm:min-h-[38px] rounded-md border border-zinc-500 dark:border-zinc-500 bg-white dark:bg-zinc-950 px-3 py-2 text-sm font-mono text-zinc-950 dark:text-zinc-50"
+            >
+              {ROLES.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center justify-end gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={() => setCreateOpen(false)}
+              className="min-h-[44px] sm:min-h-[38px] px-4 py-2 text-sm font-medium text-zinc-900 dark:text-zinc-100 bg-white dark:bg-zinc-800 border border-zinc-500 dark:border-zinc-500 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              data-testid="submit-create-user-btn"
+              disabled={createMutation.isPending}
+              className="min-h-[44px] sm:min-h-[38px] px-4 py-2 text-sm font-semibold text-white dark:text-zinc-950 bg-zinc-900 dark:bg-zinc-100 rounded-md hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-60 transition-colors"
+            >
+              {createMutation.isPending ? 'Creating...' : 'Create User'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal
+        open={Boolean(resetTarget)}
+        onClose={() => setResetTarget(null)}
+        titleId="reset-password-title"
+        title={resetTarget ? `Reset Password: ${resetTarget.username}` : ''}
+        closeLabel="Close reset password dialog"
+      >
+        {resetError && (
+          <div
+            role="alert"
+            className="mb-4 flex items-start gap-2 rounded-md border border-red-600 dark:border-red-500 bg-red-50 dark:bg-red-950/70 px-3 py-2 text-sm text-red-900 dark:text-red-200"
+          >
+            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-red-700 dark:text-red-300" aria-hidden="true" />
+            <span>{resetError}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleResetSubmit} className="space-y-4">
+          <div>
+            <label
+              htmlFor="reset-password-input"
+              className="block text-xs font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1"
+            >
+              New Password
+            </label>
+            <input
+              id="reset-password-input"
+              type="password"
+              required
+              minLength={8}
+              value={resetPassword}
+              onChange={(e) => setResetPassword(e.target.value)}
+              className="w-full min-h-[44px] sm:min-h-[38px] rounded-md border border-zinc-500 dark:border-zinc-500 bg-white dark:bg-zinc-950 px-3 py-2 text-sm text-zinc-950 dark:text-zinc-50"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={() => setResetTarget(null)}
+              className="min-h-[44px] sm:min-h-[38px] px-4 py-2 text-sm font-medium text-zinc-900 dark:text-zinc-100 bg-white dark:bg-zinc-800 border border-zinc-500 dark:border-zinc-500 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              data-testid="submit-reset-password-btn"
+              disabled={resetMutation.isPending}
+              className="min-h-[44px] sm:min-h-[38px] px-4 py-2 text-sm font-semibold text-white dark:text-zinc-950 bg-zinc-900 dark:bg-zinc-100 rounded-md hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-60 transition-colors"
+            >
+              {resetMutation.isPending ? 'Saving...' : 'Update Password'}
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

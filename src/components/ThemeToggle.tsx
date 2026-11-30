@@ -14,7 +14,7 @@ export function ThemeToggle() {
     <div
       role="group"
       aria-label="Theme selector"
-      className="flex items-center gap-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-0.5"
+      className="inline-flex items-center gap-0.5 rounded-md bg-zinc-200/80 dark:bg-zinc-800 border border-zinc-400 dark:border-zinc-600 p-0.5"
     >
       {OPTIONS.map(({ mode: m, label, Icon }) => {
         const isActive = mode === m;
@@ -26,13 +26,13 @@ export function ThemeToggle() {
             aria-label={`${label} theme`}
             aria-pressed={isActive}
             title={label}
-            className={`inline-flex items-center justify-center w-7 h-7 rounded-md transition-colors cursor-pointer ${
+            className={`inline-flex items-center justify-center min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 md:w-8 md:h-8 rounded transition-colors ${
               isActive
-                ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950'
+                : 'text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-300/60 dark:hover:bg-zinc-700'
             }`}
           >
-            <Icon className="w-3.5 h-3.5" />
+            <Icon className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         );
       })}
