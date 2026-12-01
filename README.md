@@ -36,7 +36,7 @@ Full-stack 5×5 Warehouse Management System built with **React + TypeScript (Vit
 ### 1. Start the Django API (`wms-api`)
 
 ```bash
-git clone [https://github.com/Sibam-Paul/wms-api.git](https://github.com/Sibam-Paul/wms-api.git)
+git clone https://github.com/Sibam-Paul/wms-api.git
 cd wms-api
 python3 -m venv .venv
 source .venv/bin/activate
@@ -49,7 +49,7 @@ export EVAL_AUDITOR_USERNAME=eval_auditor
 export EVAL_AUDITOR_PASSWORD="<disposable-auditor-password>"
 export EVAL_TECHNICIAN_USERNAME=eval_tech
 export EVAL_TECHNICIAN_PASSWORD="<disposable-technician-password>"
-export CORS_ALLOWED_ORIGINS=[http://127.0.0.1:3000](http://127.0.0.1:3000)
+export CORS_ALLOWED_ORIGINS=http://127.0.0.1:3000
 
 python manage.py migrate --noinput
 python manage.py seed_demo
@@ -59,12 +59,13 @@ python manage.py runserver 127.0.0.1:8000 --noreload
 ### 2. Start the React UI (`wms-ui`)
 
 ```bash
-git clone [https://github.com/Sibam-Paul/wms-ui.git](https://github.com/Sibam-Paul/wms-ui.git)
+git clone https://github.com/Sibam-Paul/wms-ui.git
 cd wms-ui
 npm install
 npx playwright install chromium
 
-HOST=127.0.0.1 PORT=3000 VITE_API_BASE_URL=[http://127.0.0.1:8000](http://127.0.0.1:8000) npm start
+HOST=127.0.0.1 PORT=3000 VITE_API_BASE_URL=http://127.0.0.1:8000
+npm start
 ```
 
 Open `http://127.0.0.1:3000/login` in your browser.
@@ -143,7 +144,9 @@ wms-ui/
 
 ## Playwright End-to-End Tests
 
-With both the local API and UI running, execute the non-interactive Chromium Playwright suite:
+With both the local API and UI running, execute the non-interactive Chromium Playwright suite(inside the UI repo directory in separate terminal i.e):
+
+1. Open a new terminal -> change to the UI repo and paste this
 
 ```bash
 export UI_BASE_URL=http://127.0.0.1:3000
