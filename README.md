@@ -82,6 +82,65 @@ Open `http://127.0.0.1:3000/login` in your browser.
 | `EVAL_AUDITOR_USERNAME` / `EVAL_AUDITOR_PASSWORD` | Required for tests | Auditor credentials read by Playwright tests. |
 | `EVAL_TECHNICIAN_USERNAME` / `EVAL_TECHNICIAN_PASSWORD` | Required for tests | Technician credentials read by Playwright tests. |
 
+## Project Structure
+
+```text
+wms-ui/
+├── public/
+│   ├── favicon.svg
+│   └── icons.svg
+├── scripts/
+│   └── start-dev.mjs
+├── src/
+│   ├── assets/
+│   │   ├── hero.png
+│   │   ├── react.svg
+│   │   └── vite.svg
+│   ├── components/
+│   │   ├── FeedbackBanner.tsx
+│   │   ├── Layout.tsx
+│   │   ├── Modal.tsx
+│   │   └── ThemeToggle.tsx
+│   ├── context/
+│   │   ├── auth-context.ts
+│   │   ├── AuthContext.tsx
+│   │   ├── theme.ts
+│   │   └── ThemeContext.tsx
+│   ├── lib/
+│   │   └── api.ts
+│   ├── pages/
+│   │   ├── AuditorDashboardPage.tsx
+│   │   ├── LoginPage.tsx
+│   │   ├── ShuttlePage.tsx
+│   │   ├── UsersPage.tsx
+│   │   └── WarehousePage.tsx
+│   ├── types/
+│   │   └── api.ts
+│   ├── App.css
+│   ├── App.tsx
+│   ├── index.css
+│   ├── main.tsx
+│   └── vite-env.d.ts
+├── tests/
+│   ├── helpers.ts
+│   └── wms.spec.ts
+├── .env.example
+├── .gitignore
+├── AI_USAGE.md
+├── DESIGN.md
+├── eslint.config.js
+├── index.html
+├── package-lock.json
+├── package.json
+├── playwright.config.ts
+├── README.md
+├── tsconfig.app.json
+├── tsconfig.json
+├── tsconfig.node.json
+├── vercel.json
+└── vite.config.ts
+```
+
 ## Playwright End-to-End Tests
 
 With both the local API and UI running, execute the non-interactive Chromium Playwright suite:
